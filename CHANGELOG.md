@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.4
+
+- `radix-underwriting`: added `displayName` ("Radix Underwriting") and an `icon` key pointing at the existing `.claude-plugin/icon.png` to `plugin.json`, so the directory listing name and icon are declared explicitly. The plugin `name` and `author` are unchanged.
+
 ## 1.0.3
 
 - `create-deal-from-docs`: new skill. Creates a deal from an OM, flyer, broker email, property website link, or a rent roll and T12 alone, uploads any rent roll or T12 to the new deal in the same run, and reports each field with its source. Asks once whether it may look up missing details on the web (property website, management company, broker contact, asset quality, amenities, year built), using only the property name and address. Never writes to deal comments or fills the buyer's own pricing and returns fields.
