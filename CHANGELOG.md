@@ -2,14 +2,18 @@
 
 ## Unreleased
 
-- `ic-memo`: new default `editorial` layout: one flat page with a stat strip (required equity leading), a main column (thesis with drivers led by their key figure, operating statement, sensitivity, waterfall) and a fact rail (unit mix, capitalization as a list, comps). The card grid stays available as `layout: "cards"`.
-- `ic-memo`: a Unit mix card (by bed / bath) sits above the comps; the unit-mix line under the address is gone; the investment overview is now two plain sentences (what is bought and how, and the plan at a high level), with the depth moved to the thesis card and its single round of questions.
-- `ic-memo`: "NOI over the hold" is replaced by an Investment thesis card: a specific strategy, 2 to 4 value drivers sized from the model's setup (renovation schedule and budget, occupancy and loss-to-lease paths, rent growth, expenses, leverage, exit cap) and what the plan depends on, confirmed by the analyst in the same round as the overview. Sources go to the run summary; the gate requires every driver to cite one.
-- `ic-memo`: the operating statement shows only the T12 and the Year 1 pro forma (T3 and T1 still feed the pre-send checks); the space beside it is a comps card, from Radix rent comps today and Radix Market Comps once the MCP offers them.
-- `ic-memo`: the page-head summary is now an investment overview (about 100 to 150 words) drafted with the analyst: discovery from the deal record, model and attached files first, depth set by whether there's a business plan (stabilized core deals get a short factual overview and no questions), at most 2 or 3 questions in one message, sources recorded in the run summary, approved text kept on reruns. Brand colors are kept readable (contrast guard), and the default disclaimer no longer calls the summary a draft.
-- `ic-memo`: unit mix is now by bed / bath (unitMixBath).
-- `ic-memo` (new): one-page IC memo as PDF and Word, led by the client's model and drawn with Radix components: page head and summary, deal metric tiles, NOI over the hold next to the T12 actual, capitalization, IRR sensitivity, T12/T3/T1 actuals next to the Year 1 pro forma with an analyst notes column. Ten fixed pre-send checks run before export and are reported to the analyst, not printed on the memo. Includes a brand profile (`radix.brand_profile/v1`, Radix house style by default), a deterministic renderer, and an accuracy gate that blocks export when figures don't reconcile.
+- `ic-memo`: new skill. Drafts a one-page Investment Committee memo for a deal as a PDF and/or Word file, led by the client's model. Page head with a two-sentence investment overview; a stat strip led by required equity, then levered IRR, multiple, going-in and exit cap; an investment thesis (strategy, 2 to 4 sized value drivers, what the plan depends on) read from the model's setup and confirmed by the analyst; the T12 from Radix next to the Year 1 pro forma; IRR sensitivity by exit cap and hold; capitalization; unit mix by bed / bath and rent comps; an optional LP / GP waterfall. Editorial layout by default, card grid as `layout: "cards"`. Ten pre-send checks are reported to the analyst, not printed on the memo, and an accuracy gate blocks export when figures don't reconcile or a figure has no source. Includes a brand profile (`radix.brand_profile/v1`, Radix house style by default) with a contrast guard on client colors, and bundles Manrope (OFL).
+
+## 1.0.4
+
+- `radix-underwriting`: added `displayName` ("Radix Underwriting") and an `icon` key pointing at the existing `.claude-plugin/icon.png` to `plugin.json`, so the directory listing name and icon are declared explicitly. The plugin `name` and `author` are unchanged.
+
+## 1.0.3
+
+- `create-deal-from-docs`: new skill. Creates a deal from an OM, flyer, broker email, property website link, or a rent roll and T12 alone, uploads any rent roll or T12 to the new deal in the same run, and reports each field with its source. Asks once whether it may look up missing details on the web (property website, management company, broker contact, asset quality, amenities, year built), using only the property name and address. Never writes to deal comments or fills the buyer's own pricing and returns fields.
+- `radix-underwriting` README: lists the new skill and describes the deal writes, uploads and optional web lookup.
 - Release workflow: `<plugin>-latest` is now the ref the Claude plugin directory tracks. The workflow only moves it forward, fails if the move didn't land, and writes the result to the job summary. `docs/releasing.md` covers the directory webhook and how to check a release reached the directory.
+
 ## 1.0.2
 
 - `radix-underwriting`: added `documentationUrl` (radix.com/mcp-underwriting) and `termsOfServiceUrl` to `plugin.json` for the directory listing, and linked documentation, privacy policy and terms from the plugin README.
