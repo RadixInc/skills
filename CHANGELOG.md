@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `deal-data-blocks`: new skill. Radix data as fixed, ready-to-paste blocks for the user's own OM, BOV or deck: property snapshot, unit mix by bed / bath, rents vs. market, operating history, actuals to pro forma, pro forma cash flow and assumptions, rent comps. Editable PowerPoint slides and PNGs, an accuracy gate, no drafted text on any block.
+- `offering-memorandum`: new skill. Full OM deck (PowerPoint and PDF) built as a recipe over the same blocks, plus the OM's own pages: cover, executive summary and offering terms, property overview and photos, sales comps, market overview and contacts. Drafted summary and highlights are gated so they only cite figures the deck prints.
+- `scripts/validate_skills.py`: fails when files the two skills share (`blocks_lib.js`, references, brand default) drift apart.
+
 ## 1.0.4
 
 - `radix-underwriting`: added `displayName` ("Radix Underwriting") and an `icon` key pointing at the existing `.claude-plugin/icon.png` to `plugin.json`, so the directory listing name and icon are declared explicitly. The plugin `name` and `author` are unchanged.
