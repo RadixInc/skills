@@ -1,7 +1,7 @@
 {
   "name": "radix-underwriting",
   "displayName": "Radix Underwriting",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "icon": ".claude-plugin/icon.png",
   "description": "Skills for the Radix Underwriting MCP server, with the server connection bundled.",
   "author": {
