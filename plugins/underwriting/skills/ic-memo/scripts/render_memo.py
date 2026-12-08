@@ -464,7 +464,7 @@ def build_html(memo, brand, der, S):
                      S.money(r.get("in_place_rent")) if is_num(r.get("in_place_rent")) else "-",
                      S.add(fmt_pct(r["occupied_pct"])) if is_num(r.get("occupied_pct")) else "-"]
             return (f'<tr class="rx-rtbl__tr{cls}"><th scope="row" class="rx-rtbl__rowlabel">{esc(label)}</th>' +
-                    "".join(f'<td class="rx-rtbl__td rx-rtbl__td--num">{c}</td>' for c in cells) + "</tr>")
+                    "".join(f'<td class="rx-rtbl__td rx-rtbl__td--num">{esc(c)}</td>' for c in cells) + "</tr>")
         ubody = "".join(umrow(unit_type(r), r) for r in um["rows"])
         if um.get("total"):
             ubody += umrow("Total / avg", um["total"], " rx-rtbl__tr--total rx-rtbl__tr--total-first")
@@ -704,7 +704,7 @@ def build_html(memo, brand, der, S):
                      S.money(r.get("in_place_rent")) if is_num(r.get("in_place_rent")) else "-", psf(r),
                      S.add(fmt_pct(r["occupied_pct"])) if is_num(r.get("occupied_pct")) else "-"]
             return (f'<tr class="rx-rtbl__tr{cls}"><th scope="row" class="rx-rtbl__rowlabel">{label}</th>' +
-                    "".join(f'<td class="rx-rtbl__td rx-rtbl__td--num">{c}</td>' for c in cells) + "</tr>")
+                    "".join(f'<td class="rx-rtbl__td rx-rtbl__td--num">{esc(c)}</td>' for c in cells) + "</tr>")
         subj = comps.get("subject") or {}
         cbody = ctr(subj, " rx-rtbl__tr--subject", f'{deal.get("name")} (subject)') if subj else ""
         cbody += "".join(ctr(r) for r in crow_list)
