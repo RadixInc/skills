@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.6
+
+- `radix-underwriting`: `deal-data-blocks`, `offering-memorandum` and `ic-memo` are removed from the plugin and the release zips. The Claude plugin directory accepts script and font files (`.js`, `.py`, `.woff2`) only from Verified organizations, and refused 1.0.5 for them. The three skills, with their scripts and fonts, are kept on the `pending-org-verification` branch until Radix is verified, and `ic-memo` there has the table-cell escaping fix. Anyone who installed 1.0.5 and wants them back can install them from that branch or use the 1.0.5 release zips. The `underwriting-latest` release no longer carries their zips.
+- `scripts/validate_skills.py`: no shared-file groups are checked while those skills are parked.
+
 ## 1.0.5
 
 - `deal-data-blocks`: new skill. Radix data as fixed, ready-to-paste blocks for the user's own OM, BOV or deck: property snapshot, unit mix by bed / bath, rents vs. market, operating history, actuals to pro forma, pro forma cash flow and assumptions, rent comps. Editable PowerPoint slides and PNGs, an accuracy gate, no drafted text on any block.

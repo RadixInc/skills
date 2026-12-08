@@ -10,7 +10,7 @@ Skills are grouped into one plugin per MCP server under `plugins/`. Today there 
 
 - Not a place for internal tooling, internal runbooks or employee-only workflows.
 - Not a replacement for MCP server documentation. Skills describe workflows; tool reference lives with the server.
-- Not a distribution channel for code that runs on its own. Skills may include small helper scripts, but the default is instructions only.
+- Not a distribution channel for code that runs on its own. Skills may include small helper scripts, but the default is instructions only. While Radix is not a Verified organization in the Claude plugin directory, `main` carries no scripts or fonts, because the directory refuses them. Skills that need them wait on the `pending-org-verification` branch.
 - Not a mirror of customer-specific configurations. Anything specific to one customer belongs in that customer's own setup.
 
 ## Security Model

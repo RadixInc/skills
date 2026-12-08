@@ -56,6 +56,10 @@ What that means for a release:
 
 Don't move `<plugin>-latest` by hand. Whatever commit it points at is scanned and, if it passes, published.
 
+### What the directory accepts
+
+For an organization that isn't Verified, the directory accepts Markdown, text, JSON, YAML and PNG, JPEG, GIF, WebP or ICO images, with at most 500 KiB of non-image files. It refuses scripts and other code (`.js`, `.py`), fonts (`.woff2`) and package files, and it flags a script that reads files from the user's machine when the plugin also connects to a remote server. Version 1.0.5 was refused for this. Skills that need scripts or fonts live on the `pending-org-verification` branch, not on `main`, until Radix is a Verified organization. Don't merge that branch into `main` before then.
+
 ### Setting up the webhook
 
 After the plugin is submitted, the portal gives a URL and a secret. In the repository settings, add them as a webhook for push events. This needs repository admin access. The portal notes that the Claude GitHub App will replace push webhooks, so expect to swap this later.

@@ -18,20 +18,8 @@ errors: list[str] = []
 
 # Files more than one skill ships. Each skill is zipped on its own, so it carries its own copy;
 # the first path is the source, and every copy must match it byte for byte.
-SHARED_FILES = [
-    ["plugins/underwriting/skills/deal-data-blocks/scripts/blocks_lib.js",
-     "plugins/underwriting/skills/offering-memorandum/scripts/blocks_lib.js"],
-    ["plugins/underwriting/skills/deal-data-blocks/references/blocks-schema.md",
-     "plugins/underwriting/skills/offering-memorandum/references/blocks-schema.md"],
-    ["plugins/underwriting/skills/deal-data-blocks/references/block-catalog.md",
-     "plugins/underwriting/skills/offering-memorandum/references/block-catalog.md"],
-    ["plugins/underwriting/skills/deal-data-blocks/references/client-model.md",
-     "plugins/underwriting/skills/offering-memorandum/references/client-model.md"],
-    ["plugins/underwriting/skills/deal-data-blocks/references/brand-profile.md",
-     "plugins/underwriting/skills/offering-memorandum/references/brand-profile.md"],
-    ["plugins/underwriting/skills/deal-data-blocks/assets/brand-radix-default.json",
-     "plugins/underwriting/skills/offering-memorandum/assets/brand-radix-default.json"],
-]
+# None today. The skills that shared files live on the pending-org-verification branch.
+SHARED_FILES: list[list[str]] = []
 
 
 def fail(path: Path, message: str) -> None:
