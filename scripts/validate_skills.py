@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,8 +14,105 @@ FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 # Claude.ai uploads, the Skills API and the Agent Skills spec reject any other top-level key.
 ALLOWED_FRONTMATTER_KEYS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
+APPROVALS_ADR = ROOT / "docs" / "adr" / "20261208-claude-approves-on-l2-and-l3-repos.md"
+PROTECTED_APPROVAL_SAMPLES = [
+    ".claude/approvals.yml",
+    ".github/workflows/validate.yml",
+    "AGENTS.md",
+    "package.json",
+    "auth/session.ts",
+    "src/auth/session.ts",
+    "Cargo.toml",
+    "Cargo.lock",
+    "Gemfile",
+    "Gemfile.lock",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "composer.json",
+    "composer.lock",
+    "Pipfile",
+    "Pipfile.lock",
+    ".npmrc",
+    ".env",
+    ".env.local",
+    "docker-compose.yml",
+    "Makefile",
+]
+LOW_RISK_APPROVAL_SAMPLE = "plugins/underwriting/skills/rent-roll-compare/SKILL.md"
 
 errors: list[str] = []
+
+
+def parse_inline_verdict(text: str) -> dict[str, int | str]:
+    match = re.search(r"verdict:\s*\{\s*claude:\s*(\w+),\s*seats:\s*(\d+)\s*\}", text)
+    if not match:
+        return {}
+    return {"claude": match.group(1), "seats": int(match.group(2))}
+
+
+def parse_approvals_policy(path: Path) -> list[dict]:
+    rules: list[dict] = []
+    current: dict | None = None
+    collecting_paths = False
+
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if line.startswith("  - purpose:"):
+            current = {"paths": [], "override": []}
+            rules.append(current)
+            collecting_paths = False
+            continue
+        if current is None:
+            continue
+        if stripped.startswith("paths: ["):
+            current["paths"] = re.findall(r'"([^"]+)"', stripped)
+            collecting_paths = False
+            continue
+        if stripped == "paths:":
+            current["paths"] = []
+            collecting_paths = True
+            continue
+        if collecting_paths and line.startswith("      - "):
+            current["paths"].append(stripped[2:].strip('"'))
+            continue
+        if collecting_paths and not line.startswith("      "):
+            collecting_paths = False
+        if stripped.startswith("verdict:"):
+            current["verdict"] = parse_inline_verdict(stripped)
+        elif stripped.startswith("- { if:"):
+            current["override"].append(parse_inline_verdict(stripped))
+
+    return rules
+
+
+def path_matches(pattern: str, path: str) -> bool:
+    path = path.lstrip("./")
+    pattern = pattern.lstrip("./")
+    return pattern == "**" or fnmatchcase(path, pattern)
+
+
+def matching_rule(path: str, rules: list[dict]) -> dict | None:
+    for rule in rules:
+        if any(path_matches(pattern, path) for pattern in rule.get("paths", [])):
+            return rule
+    return None
+
+
+def resolve_approvals_verdict(paths: list[str], rules: list[dict], claude_review_passed: bool) -> dict[str, int | str]:
+    verdicts = []
+    for path in paths:
+        rule = matching_rule(path, rules)
+        if not rule:
+            return {}
+        verdict = rule.get("verdict", {})
+        if claude_review_passed and rule.get("override"):
+            verdict = rule["override"][0]
+        verdicts.append(verdict)
+
+    claude = "comments" if any(verdict.get("claude") == "comments" for verdict in verdicts) else "approves"
+    seats = max(int(verdict.get("seats", 0)) for verdict in verdicts)
+    return {"claude": claude, "seats": seats}
 
 # Files more than one skill ships. Each skill is zipped on its own, so it carries its own copy;
 # the first path is the source, and every copy must match it byte for byte.
@@ -112,10 +210,53 @@ def check_json(path: Path) -> dict:
         return {}
 
 
+def check_approvals_policy() -> None:
+    approvals_path = ROOT / ".claude" / "approvals.yml"
+    if not approvals_path.is_file():
+        return
+    if not APPROVALS_ADR.is_file():
+        fail(approvals_path, f"cites missing {APPROVALS_ADR.relative_to(ROOT)}")
+
+    rules = parse_approvals_policy(approvals_path)
+    if len(rules) != 2:
+        fail(approvals_path, "expected protected-path rule plus catch-all rule")
+        return
+
+    protected_rule, catch_all_rule = rules
+    if catch_all_rule.get("paths") != ["**"]:
+        fail(approvals_path, "catch-all rule must come after the protected-path rule")
+    if protected_rule.get("override"):
+        fail(approvals_path, "protected-path rule must not have an approval override")
+
+    expected_protected = {"claude": "comments", "seats": 2}
+    expected_low_risk = {"claude": "approves", "seats": 1}
+
+    for sample in PROTECTED_APPROVAL_SAMPLES:
+        if resolve_approvals_verdict([sample], rules, claude_review_passed=True) != expected_protected:
+            fail(approvals_path, f"protected sample '{sample}' must resolve to Claude comments and 2 seats")
+
+    mixed_verdict = resolve_approvals_verdict(
+        [LOW_RISK_APPROVAL_SAMPLE, "package.json"],
+        rules,
+        claude_review_passed=True,
+    )
+    if mixed_verdict != expected_protected:
+        fail(approvals_path, "a PR touching package.json must resolve to Claude comments and 2 seats")
+
+    auth_verdict = resolve_approvals_verdict(["auth/session.ts"], rules, claude_review_passed=True)
+    if auth_verdict != expected_protected:
+        fail(approvals_path, "a PR touching auth/ must resolve to Claude comments and 2 seats")
+
+    low_risk_verdict = resolve_approvals_verdict([LOW_RISK_APPROVAL_SAMPLE], rules, claude_review_passed=True)
+    if low_risk_verdict != expected_low_risk:
+        fail(approvals_path, "low-risk paths with a passing Claude review must resolve to Claude approves and 1 seat")
+
+
 def main() -> int:
     marketplace_path = ROOT / ".claude-plugin" / "marketplace.json"
     marketplace = check_json(marketplace_path)
     skill_owner: dict[str, str] = {}
+    check_approvals_policy()
 
     for plugin in marketplace.get("plugins", []):
         plugin_dir = (ROOT / plugin.get("source", "")).resolve()
