@@ -9,7 +9,7 @@ Analysts check every deal's expenses against comparable properties. A seller's T
 
 ## Ground rules
 
-These come from the Radix MCP's own instructions, and clients rely on them:
+These are this skill's rules, and clients rely on them:
 
 - **Figures only.** Report where the subject sits relative to the comps. Don't call a figure "too high", explain why it differs, or recommend an underwriting adjustment unless the user explicitly asks for analysis. Factual positions such as "above the comp range" or "38% above the comp median" are fine.
 - **Server figures are reported as returned.** The subject's per-unit figures, the comp averages, medians, mins, maxes and counts all come from the server. Never recompute or re-average them. Always report a comp average together with its `weightBasis` and the number of deals it covers.

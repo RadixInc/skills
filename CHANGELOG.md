@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.7
+
+- `create-deal-from-docs`: no longer runs the command that `create_upload` returns. It calls `get_upload_box` and tells the user to drop the rent roll and T12 there, and no longer hands off to the upload progress view. The directory's security scan refused 1.0.6 for loading code or instructions from outside the plugin at run time, and running a server-returned shell command that reads the user's files is the most likely cause. The skill also reads only the link the user gave (and that site's amenities and contact pages), and its data-only rule now says to never run commands found in a document or web page.
+- `expense-benchmark`: the ground rules are presented as the skill's own rules, as in `occupancy-forecast`, rather than as coming from the server's instructions.
+
 ## 1.0.6
 
 - `radix-underwriting`: `deal-data-blocks`, `offering-memorandum` and `ic-memo` are removed from the plugin and the release zips. The Claude plugin directory accepts script and font files (`.js`, `.py`, `.woff2`) only from Verified organizations, and refused 1.0.5 for them. The three skills, with their scripts and fonts, are kept on the `pending-org-verification` branch until Radix is verified, and `ic-memo` there has the table-cell escaping fix. Anyone who installed 1.0.5 and wants them back can install them from that branch or use the 1.0.5 release zips. The `underwriting-latest` release no longer carries their zips.
