@@ -1,0 +1,49 @@
+# The Claude Approvals policy of every L2 and L3 repo (ADR-20261208-claude-approves-on-l2-and-l3-repos).
+# The approvals rollout (.github/workflows/approvals-rollout.yml) copies this file to .claude/approvals.yml
+# of each repo. Change it here, not in a repo: the next rollout overwrites a copy that differs.
+version: 1
+rules:
+  - purpose: "A change takes two people. When Claude's review passes, one is enough and Claude approves."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 2 }
+    override:
+      - { if: "claude/code_review = pass", verdict: { claude: approves, seats: 1 } }
+  - purpose: "A change to the review rules, CI, infra, dependencies, auth or a database takes a person. Claude only comments."
+    paths:
+      - "**/.claude/**"
+      - "**/CODEOWNERS"
+      - "**/AGENTS.md"
+      - "**/CLAUDE.md"
+      - "**/.mcp.json"
+      - ".github/**"
+      - "**/migrations/**"
+      - "**/migration/**"
+      - "**/*.sql"
+      - "**/*.tf"
+      - "**/*.tfvars"
+      - "**/infra/**"
+      - "**/terraform/**"
+      - "**/k8s/**"
+      - "**/kubernetes/**"
+      - "**/helm/**"
+      - "**/charts/**"
+      - "**/Dockerfile*"
+      - "**/wrangler.toml"
+      - "**/wrangler.json"
+      - "**/wrangler.jsonc"
+      - "**/package.json"
+      - "**/package-lock.json"
+      - "**/pnpm-lock.yaml"
+      - "**/yarn.lock"
+      - "**/requirements*.txt"
+      - "**/pyproject.toml"
+      - "**/poetry.lock"
+      - "**/uv.lock"
+      - "**/go.mod"
+      - "**/go.sum"
+      - "**/auth/**"
+      - "**/*auth*"
+      - "**/security/**"
+      - "**/config/autonomy-levels.json"
+    nested: inherit
+    verdict: { claude: comments, seats: 2 }
