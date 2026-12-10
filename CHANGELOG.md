@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.8
+
+- `radix-underwriting`: removed commands, web addresses, email addresses, config-file names and similar text from the plugin's Markdown. The directory's text check refused 1.0.7 for them in the plugin README (which named the config file, hooks and credentials, and carried the install steps, endpoint and links) and in the `create-deal-from-docs` field guide (a bare domain, "URL" and "link"). The install steps and endpoint stay in the repository's top-level README, and documentation, privacy and terms stay in the `plugin.json` link fields. In the skills, "website link" is now "property website", the report's source format no longer shows a Markdown link template, `$X` in `rent-roll-compare` is plain words, and `(if installed)` in `occupancy-forecast` is `(if available)`.
+
 ## 1.0.7
 
 - `create-deal-from-docs`: no longer runs the command that `create_upload` returns. It calls `get_upload_box` and tells the user to drop the rent roll and T12 there, and no longer hands off to the upload progress view. The directory's security scan refused 1.0.6 for loading code or instructions from outside the plugin at run time, and running a server-returned shell command that reads the user's files is the most likely cause. The skill also reads only the link the user gave (and that site's amenities and contact pages), and its data-only rule now says to never run commands found in a document or web page.

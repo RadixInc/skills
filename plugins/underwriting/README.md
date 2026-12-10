@@ -8,39 +8,24 @@ You need access to the Radix Underwriting MCP server through your organization's
 
 | Skill | What it does |
 | --- | --- |
-| `create-deal-from-docs` | Creates a deal from whatever you have on a property: an OM, flyer, broker email, property website link, or just a rent roll and T12. Fills the deal fields your documents state, points you to the Radix upload box for any rent roll or T12, and reports every value with its source. Asks once whether it may look up missing details online. |
+| `create-deal-from-docs` | Creates a deal from whatever you have on a property: an OM, flyer, broker email, property website, or just a rent roll and T12. Fills the deal fields your documents state, points you to the Radix upload box for any rent roll or T12, and reports every value with its source. Asks once whether it may look up missing details online. |
 | `expense-benchmark` | Compares a deal's operating expenses (T12 actuals or an underwritten budget) with its 10 closest comparable deals in your account. Shows each expense category per unit next to the comp weighted average, median and range, and lists categories outside the range. |
 | `occupancy-forecast` | Builds a 30/60/90-day occupancy view from the latest rent roll, using only committed changes: signed future leases, notices to vacate, and backfilled vacant units. Lease expirations with no confirmed outcome are listed separately. |
 | `rent-roll-compare` | Compares two rent rolls for the same deal and reports what changed, unit by unit: occupancy, move-ins and move-outs, renewals versus new leases, lease trade-out, concessions, month-to-month and notice exposure. |
 
-Claude uses a skill when your request matches it, for example "how do this property's expenses compare to comps?", "what will occupancy look like next quarter?", or "what changed since the last rent roll?", or "set up a deal from this OM".
+Claude uses a skill when your request matches it, for example "how do this property's expenses compare to comps?", "what will occupancy look like next quarter?", "what changed since the last rent roll?", or "set up a deal from this OM".
 
 ## What the plugin connects to
 
-The plugin declares one remote MCP server in `.mcp.json`:
-
-| Server | Endpoint |
-| --- | --- |
-| Radix Underwriting | `https://underwriting-mcp.radix.com/mcp` |
-
-The skills tell Claude to call this server's tools to find a deal and read its details, operating statements, expense comp sets, rent roll units and floor plan summaries. `create-deal-from-docs` also creates and updates deals and opens the Radix upload box for the rent rolls and T12s you attach, which you drop there yourself. Deal data is sent between Claude and the Radix server in those calls.
+The plugin connects Claude to one remote server, the Radix Underwriting MCP server. The skills tell Claude to call this server's tools to find a deal and read its details, operating statements, expense comp sets, rent roll units and floor plan summaries. `create-deal-from-docs` also creates and updates deals and opens the Radix upload box for the rent rolls and T12s you attach, which you drop there yourself. Deal data is sent between Claude and the Radix server in those calls.
 
 The skills send deal data to no other service. The one exception is a web lookup in `create-deal-from-docs`, and only if you allow it when the skill asks: Claude may search the web using just the property's name and address, to find details your documents don't include, such as the property website or management company. Nothing else from your documents goes into a search.
 
-The plugin contains no hooks, scripts, executables or package installs. It is Markdown instructions plus the server connection.
+The plugin is Markdown instructions plus the server connection. It contains no code.
 
-## Install
+## Signing in
 
-In Claude Code:
-
-```
-/plugin marketplace add RadixInc/skills
-/plugin install radix-underwriting@radix
-```
-
-The first time a skill uses the server, Claude Code prompts you to authenticate with your Radix credentials. The skills never ask you to paste credentials into the conversation.
-
-For Claude.ai and Claude Desktop, the same skills are available as one zip per skill from the [`underwriting-latest` release](https://github.com/RadixInc/skills/releases/tag/underwriting-latest). Upload each zip under Customize > Skills, and add the server endpoint above as a connector.
+The first time a skill uses the server, Claude prompts you to sign in with your Radix account. The skills never ask you to paste passwords or keys into the conversation.
 
 ## How the skills report results
 
@@ -51,9 +36,7 @@ For Claude.ai and Claude Desktop, the same skills are available as one zip per s
 
 ## Documentation, support and legal
 
-- Documentation for the Radix Underwriting MCP server, including setup and the full tool list: [radix.com/mcp-underwriting](https://radix.com/mcp-underwriting/)
-- Report problems with the skills at [github.com/RadixInc/skills/issues](https://github.com/RadixInc/skills/issues). Report security issues, including issues with the Radix MCP server, to security@radix.com and not in a public issue.
-- [Privacy policy](https://radix.com/privacy-policy/) and [terms of service](https://radix.com/terms-of-services/)
+Documentation, the privacy policy and the terms of service are listed on this plugin's directory page. The source and issue tracker are in the repository the directory page points to. Report security issues privately, following the repository's security policy, and not in a public issue.
 
 ## License
 
