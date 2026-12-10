@@ -8,7 +8,7 @@ You need access to the Radix Underwriting MCP server through your organization's
 
 | Skill | What it does |
 | --- | --- |
-| `create-deal-from-docs` | Creates a deal from whatever you have on a property: an OM, flyer, broker email, property website link, or just a rent roll and T12. Fills the deal fields your documents state, uploads any rent roll or T12 to the new deal, and reports every value with its source. Asks once whether it may look up missing details online. |
+| `create-deal-from-docs` | Creates a deal from whatever you have on a property: an OM, flyer, broker email, property website link, or just a rent roll and T12. Fills the deal fields your documents state, points you to the Radix upload box for any rent roll or T12, and reports every value with its source. Asks once whether it may look up missing details online. |
 | `expense-benchmark` | Compares a deal's operating expenses (T12 actuals or an underwritten budget) with its 10 closest comparable deals in your account. Shows each expense category per unit next to the comp weighted average, median and range, and lists categories outside the range. |
 | `occupancy-forecast` | Builds a 30/60/90-day occupancy view from the latest rent roll, using only committed changes: signed future leases, notices to vacate, and backfilled vacant units. Lease expirations with no confirmed outcome are listed separately. |
 | `rent-roll-compare` | Compares two rent rolls for the same deal and reports what changed, unit by unit: occupancy, move-ins and move-outs, renewals versus new leases, lease trade-out, concessions, month-to-month and notice exposure. |
@@ -23,7 +23,7 @@ The plugin declares one remote MCP server in `.mcp.json`:
 | --- | --- |
 | Radix Underwriting | `https://underwriting-mcp.radix.com/mcp` |
 
-The skills tell Claude to call this server's tools to find a deal and read its details, operating statements, expense comp sets, rent roll units and floor plan summaries. `create-deal-from-docs` also creates and updates deals and uploads the rent rolls and T12s you attach. Deal data is sent between Claude and the Radix server in those calls.
+The skills tell Claude to call this server's tools to find a deal and read its details, operating statements, expense comp sets, rent roll units and floor plan summaries. `create-deal-from-docs` also creates and updates deals and opens the Radix upload box for the rent rolls and T12s you attach, which you drop there yourself. Deal data is sent between Claude and the Radix server in those calls.
 
 The skills send deal data to no other service. The one exception is a web lookup in `create-deal-from-docs`, and only if you allow it when the skill asks: Claude may search the web using just the property's name and address, to find details your documents don't include, such as the property website or management company. Nothing else from your documents goes into a search.
 
