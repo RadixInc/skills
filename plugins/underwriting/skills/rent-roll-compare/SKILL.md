@@ -143,7 +143,7 @@ For each, show: unit count, average $ change, and average % change (the average 
 
 Leave out units with a missing or $0 contractual rent on either date, and say how many were left out. Leased-up units have no prior rent to compare against, so they aren't in trade-out. For them, show the average new rent vs. their `marketRent` in B instead.
 
-When rent roll B has signed future leases (`futureContractualRent` present), report those in a separate line ("Signed, not yet started: N units, average change vs. current rent $X"). They haven't happened yet, so don't mix them into the trade-out figures above.
+When rent roll B has signed future leases (`futureContractualRent` present), report those in a separate line ("Signed, not yet started: N units, average change vs. current rent in dollars"). They haven't happened yet, so don't mix them into the trade-out figures above.
 
 Call out month-to-month units whose rent changed sharply (e.g. an MTM premium) in one line with the unit ID, rather than mixing them into trade-out.
 

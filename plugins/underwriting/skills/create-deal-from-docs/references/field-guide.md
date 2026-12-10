@@ -32,11 +32,11 @@
 
 ## Sources first, then web
 
-Search only when the web setting is on and the user's sources don't have the value. Record the exact URL for each web value. If a web value disagrees with the user's sources, keep the source value and mention the difference.
+Search only when the web setting is on and the user's sources don't have the value. Record the page each web value came from. If a web value disagrees with the user's sources, keep the source value and mention the difference.
 
 | Report as | API field | What to enter | Acceptable web sources |
 |---|---|---|---|
-| Property website | propertyWebsite | The property's own leasing website | A site whose pages show the property's name and the same street address. Not listing sites (Apartments.com, Zillow and similar); use those only to find the link to the property's own site |
+| Property website | propertyWebsite | The property's own leasing website | A site whose pages show the property's name and the same street address. Not apartment listing aggregators; use those only to find the property's own site |
 | Property manager | propertyManager | The current management company | The property website (often "professionally managed by" in the footer) or the management company's own site listing the property |
 | Broker | broker | Listing brokerage, with the lead agent in parentheses, e.g. "CBRE (Jane Smith)" | The brokerage firm's own listing page or agent page |
 | Broker email, Broker phone | brokerEmail, brokerPhone | Lead agent's email and phone | The brokerage firm's own agent page. Never guess an email from a naming pattern |
