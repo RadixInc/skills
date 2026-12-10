@@ -4,7 +4,7 @@
 
 1. Copy `templates/skill/` to `plugins/<plugin>/skills/<skill-name>/`.
 2. Edit `SKILL.md`. The `name` in the frontmatter must equal the folder name (lowercase kebab-case).
-3. Run `python3 scripts/validate_skills.py`.
+3. Run `python3 scripts/validate_skills.py` and `python3 scripts/check_directory_readiness.py`. The second flags text the Claude plugin directory refuses in a plugin: web addresses, commands, config file names, and instructions to run a command. See [directory-readiness.md](directory-readiness.md).
 4. Open a pull request. Don't touch any version: versions change only in a release PR (see [`releasing.md`](releasing.md)).
 
 ## Frontmatter

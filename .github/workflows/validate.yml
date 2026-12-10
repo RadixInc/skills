@@ -22,6 +22,22 @@ jobs:
       # Dry run of the release build, so a packaging problem fails the PR and not the tag.
       - run: python3 scripts/build_skill_zips.py --out "$RUNNER_TEMP/dist"
 
+  # Pre-checks a plugin against everything the Claude plugin directory has refused us for: file types,
+  # commands and web addresses in text, run-time command heuristics, MCP credentials, icon and listing
+  # fields, release versions. See docs/directory-readiness.md. Fetches full history so it can read tags.
+  directory-readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+      - run: python3 scripts/check_directory_readiness.py
+
   # Runs Claude Code's own manifest checks. Not blocking yet: the CLI is installed unpinned.
   # Pin a version and drop continue-on-error once it has run green a few times.
   claude-validate:
@@ -37,6 +53,9 @@ jobs:
       - run: npm install --global @anthropic-ai/claude-code
       - run: claude plugin validate . --strict
       - run: claude plugin validate plugins/underwriting --strict
+      # The directory's own subset of its submission checks. It passed every version the directory
+      # went on to refuse, so it is a floor: directory-readiness below holds the rest.
+      - run: claude plugin validate plugins/underwriting --profile directory --strict
 
   # Required status check on main. Keep the job name `secrets`: the ruleset matches on it.
   secrets:
