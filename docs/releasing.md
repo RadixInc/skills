@@ -26,7 +26,9 @@ Plugin folder names are lowercase kebab-case because they appear in tags. Skill 
 | --- | --- |
 | `<skill>.zip` | One per skill in that plugin. The zip holds the folder `<skill>/` with `SKILL.md` inside, the layout Claude.ai and Claude Desktop accept. |
 | `manifest.json` | Each skill with its plugin, version, file name, sha256 and size. |
-| `SHA256SUMS` | Checksums for the zips. |
+| `SHA256SUMS` | Checksums for the zips, the Microsoft 365 package included. |
+
+| `<plugin name>-microsoft-365.zip` | Only for a plugin with a Microsoft 365 Copilot package, and only when the release has an OAuth reference ID. See below. |
 
 Zips are reproducible: the same commit yields byte-identical files.
 
@@ -73,6 +75,36 @@ After the plugin is submitted, the portal gives a URL and a secret. In the repos
 - The plugin's page in the developer portal shows the new version. If it doesn't appear, use Check for new commits on that page. When the last version was refused, the portal shows Submit latest version instead, and that is the button to use.
 
 If the directory doesn't pick up a moved tag, the fallback is to set the portal's Tracked branch or tag to the versioned tag (`underwriting-v1.0.3`) on each release. The directory's docs say that a tag "stays on its commit until you change the tag" and don't say what happens when a tag is moved, so confirm it after the first release that moves the tag.
+
+## Microsoft 365 Copilot package
+
+A plugin with a folder `packaging/microsoft-365/<plugin folder>/` also ships as one Microsoft 365 app: a zip with `manifest.json` (manifest 1.29), `color.png` (192x192), `outline.png` (32x32) and the plugin's skills under `skills/`, copied byte for byte. `scripts/build_m365_package.py` builds it.
+
+The template holds only what is Microsoft-specific: the app id, names, descriptions, developer links, icons and the connector's sign-in type. The build fills in the rest from its single source, and the validator fails if the template sets any of it:
+
+| Manifest field | Comes from |
+| --- | --- |
+| `version` | the plugin's `plugin.json` |
+| `agentSkills` | the plugin's skill folders, in name order |
+| `mcpServerUrl` | the plugin's `.mcp.json`, the server with the same name as the connector `id` |
+| `referenceId` | the `M365_OAUTH_REFERENCE_ID` variable on the `prod` environment |
+
+`referenceId` names the Teams Developer Portal OAuth registration that holds the production sign-in client. It is set up once by a Radix Microsoft 365 admin and is not committed. When the variable is empty, the release goes ahead without the Microsoft 365 zip and the job notes it. A release that drops the zip also removes it from `<plugin>-latest`.
+
+The folder sits outside `plugins/`, so adding or changing it changes nothing the Claude plugin directory scans, and merging it does not move `<plugin>-latest`. Only a release moves that tag.
+
+The `id` is the Microsoft 365 app id and stays the same across versions; a new id is a new app for every tenant that installed it. If the plugin icon changes, redraw `color.png` and `outline.png` to match (the outline is the mark in white on a transparent background).
+
+Build locally:
+
+```
+python3 scripts/build_m365_package.py --out dist --dry-run                   # as CI does on each PR
+M365_OAUTH_REFERENCE_ID=... python3 scripts/build_m365_package.py --out dist --tag underwriting-v1.0.8
+```
+
+A test build against a non-production server passes `--mcp-url`, `--app-id` and `--name-suffix` on the command line, with its own app id and OAuth registration. Those values stay out of this repository (see the security model in [VISION.md](VISION.md)).
+
+The checks after each build cover Microsoft's published limits (name and description lengths, icon sizes, at most 20 skills, a SKILL.md under 20,000 characters, companion file limits, connector fields). They are offline and do not replace validation when the zip is uploaded.
 
 ## Tag rules
 

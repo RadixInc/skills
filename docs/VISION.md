@@ -29,6 +29,7 @@ This repository is public. Everything committed here is visible to anyone and st
 
 - `plugins/<plugin>/skills/<name>/` is the only copy of each skill. The plugin and the downloadable zips are both built from it, never from a second copy.
 - Each plugin is versioned and released on its own. Its version lives only in its `plugin.json`. A `<plugin>-vX.Y.Z` tag on `main` equal to that version publishes a GitHub Release with one Claude.ai-uploadable zip per skill, and updates a rolling `<plugin>-latest` release that the website links to. See [releasing.md](releasing.md).
+- A plugin can also ship as a Microsoft 365 Copilot package, built from the same skill folders and the plugin's server connection. Only the Microsoft manifest template and its icons live apart, in `packaging/microsoft-365/<plugin>/`, outside the plugin folder so the Claude plugin directory never sees them. See [releasing.md](releasing.md#microsoft-365-copilot-package).
 - Skill names are unique across plugins, because they are zip names and public download URLs.
 
 ## Open Questions

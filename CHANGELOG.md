@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Microsoft 365 Copilot package: a release for `radix-underwriting` can now attach `radix-underwriting-microsoft-365.zip`, the same four skills plus the server connection as one Microsoft 365 app, built by `scripts/build_m365_package.py` from `packaging/microsoft-365/underwriting/`. It is built only when the `prod` environment has `M365_OAUTH_REFERENCE_ID`. `scripts/validate_skills.py` checks the template, and CI builds a dry run on every pull request. The plugin folder and what the Claude plugin directory sees are unchanged.
+
 ## 1.0.8
 
 - `radix-underwriting`: removed commands, web addresses, email addresses, config-file names and similar text from the plugin's Markdown. The directory's text check refused 1.0.7 for them in the plugin README (which named the config file, hooks and credentials, and carried the install steps, endpoint and links) and in the `create-deal-from-docs` field guide (a bare domain, "URL" and "link"). The install steps and endpoint stay in the repository's top-level README, and documentation, privacy and terms stay in the `plugin.json` link fields. In the skills, "website link" is now "property website", the report's source format no longer shows a Markdown link template, `$X` in `rent-roll-compare` is plain words, and `(if installed)` in `occupancy-forecast` is `(if available)`.
