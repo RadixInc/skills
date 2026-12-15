@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.29",
+  "id": "7fe8dfe4-7124-4b41-ae1f-9568942b666e",
+  "developer": {
+    "name": "Radix Software, Inc.",
+    "websiteUrl": "https://radix.com/mcp-underwriting/",
+    "privacyUrl": "https://radix.com/privacy-policy/",
+    "termsOfUseUrl": "https://radix.com/terms-of-services/"
+  },
+  "name": {
+    "short": "Radix Underwriting",
+    "full": "Radix Underwriting for Microsoft 365 Copilot"
+  },
+  "description": {
+    "short": "Deals, rent rolls, T12s and comps from Radix Underwriting",
+    "full": "Work with your Radix Underwriting deals from Microsoft 365 Copilot. Find and create deals, upload rent rolls and T12s, read operating statements and rent rolls, and pull rent and expense comp sets. Includes skills to create a deal from an offering memorandum, benchmark operating expenses against comparable deals, forecast 30/60/90-day occupancy, and compare two rent rolls. Requires a Radix account with MCP Access."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#3B8BE5",
+  "agentConnectors": [
+    {
+      "id": "radix-underwriting",
+      "displayName": "Radix Underwriting",
+      "description": "Radix Underwriting MCP server: deals, uploads, rent rolls, operating statements and comp sets for the signed-in Radix user.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "authorization": {
+            "type": "OAuthPluginVault"
+          }
+        }
+      }
+    }
+  ]
+}
