@@ -2,6 +2,7 @@
 """Validate every skill under plugins/*/skills/ and the plugin manifests."""
 import json
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -100,10 +101,64 @@ def check_json(path: Path) -> dict:
         return {}
 
 
+# Microsoft 365 Copilot packages (scripts/build_m365_package.py). One folder per plugin folder.
+M365_DIR = ROOT / "packaging" / "microsoft-365"
+M365_BUILD_OWNED = {"version", "agentSkills"}
+M365_ICON_SIZES = {"color": (192, 192), "outline": (32, 32)}
+M365_MAX_SKILL_CHARS = 20000  # Microsoft recommends a SKILL.md under 20,000 characters
+GUID_RE = re.compile(r"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+
+
+def png_size(path: Path):
+    data = path.read_bytes()[:24]
+    return struct.unpack(">II", data[16:24]) if data[:8] == b"\x89PNG\r\n\x1a\n" else None
+
+
+def check_m365_packages(plugin_dirs: dict[str, Path]) -> None:
+    """Check each Microsoft 365 template against the plugin it packages. The zip itself is checked at build time."""
+    if not M365_DIR.is_dir():
+        return
+    for pack_dir in sorted(p for p in M365_DIR.iterdir() if p.is_dir()):
+        template_path = pack_dir / "manifest.template.json"
+        plugin_dir = plugin_dirs.get(pack_dir.name)
+        if plugin_dir is None:
+            fail(pack_dir, f"no plugin folder '{pack_dir.name}' in the marketplace for this package")
+            continue
+        if not template_path.is_file():
+            fail(pack_dir, "has no manifest.template.json")
+            continue
+        template = check_json(template_path)
+        for key in sorted(M365_BUILD_OWNED & set(template)):
+            fail(template_path, f"sets `{key}`; the build fills it in from the plugin")
+        if not GUID_RE.match(str(template.get("id", ""))):
+            fail(template_path, "`id` must be a lowercase GUID (the Microsoft 365 app id)")
+        if len(template.get("name", {}).get("short", "")) > 30:
+            fail(template_path, "name.short is over 30 characters")
+        for key, want in M365_ICON_SIZES.items():
+            icon = pack_dir / template.get("icons", {}).get(key, f"{key}.png")
+            if not icon.is_file():
+                fail(icon, f"{key} icon is missing")
+            elif png_size(icon) != want:
+                fail(icon, f"{key} icon must be a {want[0]}x{want[1]} PNG")
+        mcp_path = plugin_dir / ".mcp.json"
+        servers = check_json(mcp_path).get("mcpServers", {}) if mcp_path.is_file() else {}
+        for conn in template.get("agentConnectors", []):
+            remote = conn.get("toolSource", {}).get("remoteMcpServer", {})
+            if "mcpServerUrl" in remote or "referenceId" in remote.get("authorization", {}):
+                fail(template_path, f"connector '{conn.get('id')}' sets mcpServerUrl or referenceId; the build fills them in")
+            if conn.get("id") not in servers:
+                fail(template_path, f"connector '{conn.get('id')}' has no server of that name in {mcp_path.relative_to(ROOT)}")
+        for skill_md in sorted((plugin_dir / "skills").glob("*/SKILL.md")):
+            size = len(skill_md.read_text(encoding="utf-8"))
+            if size >= M365_MAX_SKILL_CHARS:
+                fail(skill_md, f"{size} characters; Microsoft 365 Copilot recommends under {M365_MAX_SKILL_CHARS:,}")
+
+
 def main() -> int:
     marketplace_path = ROOT / ".claude-plugin" / "marketplace.json"
     marketplace = check_json(marketplace_path)
     skill_owner: dict[str, str] = {}
+    plugin_dirs: dict[str, Path] = {}
 
     for plugin in marketplace.get("plugins", []):
         plugin_dir = (ROOT / plugin.get("source", "")).resolve()
@@ -115,6 +170,7 @@ def main() -> int:
             fail(marketplace_path, f"plugin '{plugin.get('name')}' has no {manifest.relative_to(ROOT)}")
             continue
         meta = check_json(manifest)
+        plugin_dirs[plugin_dir.name] = plugin_dir
         if meta.get("name") != plugin.get("name"):
             fail(manifest, "name does not match marketplace.json")
         # plugin.json is the only place a version lives. Claude Code ignores the marketplace
@@ -148,6 +204,8 @@ def main() -> int:
                     check_skill(skill_md)
                 else:
                     fail(child, "skill folder has no SKILL.md")
+
+    check_m365_packages(plugin_dirs)
 
     for group in SHARED_FILES:
         source = ROOT / group[0]

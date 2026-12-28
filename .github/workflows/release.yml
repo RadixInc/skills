@@ -9,6 +9,9 @@ name: release
 # and given the same files. The website links to its stable URLs:
 #   https://github.com/RadixInc/skills/releases/download/<plugin>-latest/<skill>.zip
 #
+# A plugin with a Microsoft 365 Copilot package (packaging/microsoft-365/<plugin>/) also gets
+# <plugin name>-microsoft-365.zip, for a Microsoft 365 admin to upload. See docs/releasing.md.
+#
 # The <plugin>-latest tag is also the ref the Claude plugin directory tracks. Moving it publishes
 # to the directory, so it only ever moves forward, and the job fails if it didn't move. See
 # docs/releasing.md.
@@ -43,6 +46,20 @@ jobs:
       # Fails unless the tag matches the format, names a plugin in the marketplace and equals its version.
       - name: Build skill zips
         run: python3 scripts/build_skill_zips.py --out dist --tag "$GITHUB_REF_NAME"
+
+      # The Microsoft 365 Copilot package for plugins that have one (packaging/microsoft-365/).
+      # Its OAuth reference ID is the Teams Developer Portal registration for the production
+      # sign-in client, kept as the M365_OAUTH_REFERENCE_ID variable on the prod environment, not
+      # in the repository. Without it the release goes ahead with the skill zips only.
+      - name: Build Microsoft 365 package
+        env:
+          M365_OAUTH_REFERENCE_ID: ${{ vars.M365_OAUTH_REFERENCE_ID }}
+        run: |
+          if [ -z "$M365_OAUTH_REFERENCE_ID" ]; then
+            echo "::notice::M365_OAUTH_REFERENCE_ID is not set, so this release has no Microsoft 365 package."
+            exit 0
+          fi
+          python3 scripts/build_m365_package.py --out dist --tag "$GITHUB_REF_NAME"
 
       - name: Create versioned release
         env:
